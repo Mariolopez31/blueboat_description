@@ -20,22 +20,37 @@
 
   <!-- TF -->
 
-  <link name="${robot_prefix}base_link" tf_type="base">
-    <visual>
-      <geometry>
-        <mesh
-          filename="package://blueboat_description/meshes/blueboat.dae"
-          scale="1 1 1"/>
-      </geometry>
-      <origin xyz="0 0 0" rpy="3.1416 0 -1.5708"/>
-    </visual>
-  </link>
   <link name="${robot_prefix}base_link_enu" tf_type="base"/>
+  <link name="${robot_prefix}base_link" tf_type="base"/>
+
+  <link name="${robot_prefix}base_link_visual">
+    <visual>
+      <origin xyz="0 0 0" rpy="3.1416 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://blueboat_description/meshes/blueboat.dae" scale="1 1 1"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="3.1416 0 -1.5708"/>
+      <geometry>
+        <mesh filename="package://blueboat_description/meshes/blueboat.dae" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
 
   <joint name="${robot_prefix}enu_to_ned_joint" type="fixed">
     <parent link="${robot_prefix}base_link_enu"/>
     <child link="${robot_prefix}base_link"/>
-    <origin xyz="0 0 0" rpy="3.14159265359 0 0"/>
+    <origin xyz="0 0 0" rpy="3.14159265359 0 0.0"/>
+  </joint>
+
+  <joint name="${robot_prefix}base_link_visual_joint" type="fixed">
+    <parent link="${robot_prefix}base_link"/>
+    <child link="${robot_prefix}base_link_visual"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
   </joint>
 
   <!-- Sensors -->
@@ -44,7 +59,7 @@
   <joint name="${robot_prefix}imu_joint" type="fixed">
     <parent link="${robot_prefix}base_link"/>
     <child link="${robot_prefix}imu_link"/>
-    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <origin xyz="0.39 -0.36 -0.05" rpy="3.1416 0 1.57"/>
   </joint>
 
   <link name="${robot_prefix}lidar_front" tf_type="sensor"/>
@@ -58,21 +73,28 @@
   <joint name="${robot_prefix}gps_joint" type="fixed">
     <parent link="${robot_prefix}base_link"/>
     <child link="${robot_prefix}gps_frame"/>
-    <origin xyz="0.39 -0.36 -0.05" rpy="3.1416 0 1.57"/>
+    <origin xyz="0.1 0.3 -0.05" rpy="3.1416 0 1.57"/>
+  </joint>
+
+  <link name="${robot_prefix}livox_frame" tf_type="sensor"/>
+  <joint name="${robot_prefix}livox_joint" type="fixed">
+    <parent link="${robot_prefix}base_link"/>
+    <child link="${robot_prefix}livox_frame"/>
+    <origin xyz="0.25 -0.36 -0.05" rpy="3.1416 0 1.57"/>
   </joint>
 
   <link name="${robot_prefix}altimeter_link" tf_type="sensor"/>
   <joint name="${robot_prefix}altimeter_joint" type="fixed">
     <parent link="${robot_prefix}base_link"/>
     <child link="${robot_prefix}altimeter_link"/>
-    <origin xyz="-0.240439 0.067376 -0.35413" rpy="3.1416 0 1.57"/>
+    <origin xyz="0.02 0.285 0.346" rpy="0 -1.57 0"/>
   </joint>
 
   <link name="${robot_prefix}multibeam_link" tf_type="sensor"/>
   <joint name="${robot_prefix}multibeam_joint" type="fixed">
     <parent link="${robot_prefix}base_link"/>
     <child link="${robot_prefix}multibeam_link"/>
-    <origin xyz="-0.240439 -0.067376 -0.35413" rpy="3.1416 0 0.0"/>
+    <origin xyz="0.02 -0.285 0.346" rpy="3.1416 0 3.1416"/>
   </joint>
   <!-- Thrusters -->
 
@@ -80,26 +102,26 @@
   <joint name="${robot_prefix}left_thruster_joint" type="fixed">
     <parent link="${robot_prefix}base_link"/>
     <child link="${robot_prefix}left_thruster_link"/>
-    <origin xyz="-0.472 -0.28 0.0245" rpy="0.0 0.0 0.0"/>
+    <origin xyz="-0.13 -0.3 0.286" rpy="0.0 0.0 0.0"/>
   </joint>
 
   <link name="${robot_prefix}right_thruster_link" tf_type="thruster"/>
   <joint name="${robot_prefix}right_thruster_joint" type="fixed">
     <parent link="${robot_prefix}base_link"/>
     <child link="${robot_prefix}right_thruster_link"/>
-    <origin xyz="-0.472 0.28 0.0245" rpy="0.0 0.0 0.0"/>
+    <origin xyz="-0.15 0.27 0.286" rpy="0.0 0.0 0.0"/>
   </joint>
 
   <!-- Actuators -->
 
-  
+  <!--
   <link name="${robot_prefix}status_light_link" tf_type="actuator"/>
   <joint name="${robot_prefix}status_light_joint" type="fixed">
     <parent link="${robot_prefix}base_link"/>
     <child link="${robot_prefix}status_light_link"/>
     <origin xyz="0 0 0" rpy="0 0 0"/>
   </joint>
- 
+  -->
 
   <!-- ROS2 CONTROL -->
 
@@ -114,7 +136,7 @@
       <state_interface name="effort"/>
       <param name="lookup_csv">$(arg lookup_csv)</param>
       <param name="stonefish_topic">$(arg stonefish_topic)</param>
-      <param name="inverted">false</param>
+      <param name="inverted">true</param>
       <param name="pwm_offset">0.0</param>
       <param name="channel">0</param>
     </joint>
@@ -124,7 +146,7 @@
       <state_interface name="effort"/>
       <param name="lookup_csv">$(arg lookup_csv)</param>
       <param name="stonefish_topic">$(arg stonefish_topic)</param>
-      <param name="inverted">true</param>
+      <param name="inverted">false</param>
       <param name="pwm_offset">10.0</param>
       <param name="channel">2</param>
     </joint>
@@ -171,13 +193,11 @@
       <state_interface name="sample_time.nanosec"/>
     </sensor>
 
-    
     <sensor name="battery_sensor">
       <param name="interface">sura_hardware_interface/BatteryInterface</param>
-      <param name="stonefish_topic">/$(arg robot_name)/stonefish/sensors/battery</param>
       <param name="broadcaster">battery_broadcaster</param>
       <param name="read_rate_hz">2.0</param>
-      <param name="frame_id">$(arg robot_name)/base_link</param>
+      <param name="frame_id">${robot_prefix}base_link</param>
       <state_interface name="voltage"/>
       <state_interface name="current"/>
       <state_interface name="percentage"/>
@@ -215,14 +235,17 @@
         </xacro:if>
         <param name="ip_address">192.168.1.86</param>
         <param name="port">62312</param>
-        <param name="start_mm">0</param>
-        <param name="end_mm">0</param>
+        <param name="start_mm">500</param>
+        <param name="end_mm">10000</param>
         <param name="sound_speed_m_s">1500.0</param>
         <param name="gain_index">-1</param>
         <param name="msec_per_ping">200</param>
         <param name="range_steps">400</param>
         <param name="pulse_length_steps">1.5</param>
         <param name="target_ping_hz">240000</param>
+        <param name="enable_atof_data">true</param>
+        <param name="enable_yz_point_data">false</param>
+        <param name="enable_channel_data">false</param>
         <param name="silence_timeout_s">3.0</param>
 
         <state_interface name="ping_sequence"/>
@@ -345,6 +368,24 @@
       <state_interface name="gps.longitude"/>
       <state_interface name="gps.altitude"/>
       <state_interface name="gps.valid"/>
+    </sensor>
+
+    <sensor name="holybro_gps_sensor">
+      <param name="interface">sura_hardware_interface/HolybroInterface</param>
+      <param name="broadcaster">holybro_gps_broadcaster</param>
+      <param name="read_rate_hz">1.0</param>
+      <param name="frame_id">${robot_prefix}gps_frame</param>
+      <param name="holybro_gps_listen_port">10110</param>   <!-- el que use el micro -->
+      <param name="holybro_rtcm_port">10111</param>
+      <param name="holybro_gps_timeout_s">1.0</param>
+      <param name="stonefish_gps_topic">/$(arg robot_name)/stonefish/sensors/gps</param>
+      <state_interface name="gps.latitude"/>
+      <state_interface name="gps.longitude"/>
+      <state_interface name="gps.altitude"/>
+      <state_interface name="gps.valid"/>
+      <state_interface name="gps.h_acc"/>
+      <state_interface name="gps.v_acc"/>
+      <state_interface name="gps.carr_soln"/>
     </sensor>
   </ros2_control>
 

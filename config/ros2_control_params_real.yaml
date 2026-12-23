@@ -12,6 +12,7 @@
 
     hardware_components_initial_state:
       active:
+        - blueboat_actuators
         - blueboat_thrusters
         - blueboat_sensors
         - blueboat_actuators
@@ -34,10 +35,10 @@
     imu_broadcaster:
       type: imu_sensor_broadcaster/IMUSensorBroadcaster
 
-    magnetometer_broadcaster:
-      type: sura_sensors/MagnetometerBroadcaster
-
     gps_broadcaster:
+      type: sura_sensors/GpsBroadcaster
+
+    holybro_gps_broadcaster:
       type: sura_sensors/GpsBroadcaster
 
     altimeter_broadcaster:
@@ -86,13 +87,13 @@
     body_force_controller_name: body_force
     debug.topic: /blueboat/controller/debug
 
-    kp_u: 150.0
-    ki_u: 30.0
+    kp_u: 50.0
+    ki_u: 10.0
     kd_u: 0.0
     integral_limit_u: 8.0
 
-    kp_r: 150.0
-    ki_r: 30.0
+    kp_r: 10.0
+    ki_r: 3.0
     kd_r: 0.0
     integral_limit_r: 6.0
 
@@ -126,8 +127,8 @@
     heading_error_stop: 0.70
 
     # Entrada/salida de hold con histéresis
-    position_hold_radius: 0.30
-    position_release_radius: 0.65
+    position_hold_radius: 1.0
+    position_release_radius: 2.0
 
     yaw_tolerance: 0.12
 
@@ -157,14 +158,6 @@
     sensor_name: imu_sensor
     frame_id: blueboat/imu_link
 
-/blueboat/controller/magnetometer_broadcaster:
-  ros__parameters:
-    sensor_name: magnetometer_sensor
-    frame_id: blueboat/imu_link
-    topic_name: /blueboat/magnetometer_broadcaster/mag
-    yaw_topic_name: /sura/sensors/gps/yaw_init
-    yaw_offset_rad: 0.0
-
 /blueboat/controller/gps_broadcaster:
   ros__parameters:
     sensor_name: gps_sensor
@@ -172,18 +165,28 @@
     topic_name: /blueboat/sensors/gps
     position_covariance: 0.0
 
+/blueboat/controller/holybro_gps_broadcaster:
+  ros__parameters:
+    sensor_name: holybro_gps_sensor
+    frame_id: blueboat/gps_frame
+    topic_name: /blueboat/sensors/gps/fix
+    update_rate: 10
+    use_accuracy: true
+    position_covariance: 4.0   # solo si h_acc no llega
+
 /blueboat/controller/battery_broadcaster:
   ros__parameters:
     sensor_name: battery_sensor
     frame_id: blueboat/base_link
     topic_name: /blueboat/sensors/battery
+    cell_count: 4
 
 /blueboat/controller/altimeter_broadcaster:
   ros__parameters:
     sensor_name: altimeter_sensor
     frame_id: blueboat/altimeter_link
     topic_name: /blueboat/sensors/altimeter
-    field_of_view: 0.0
+    field_of_view: 0.43
     min_range: 0.02
     max_range: 50.0
 

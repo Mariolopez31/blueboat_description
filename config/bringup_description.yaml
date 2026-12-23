@@ -1,8 +1,8 @@
 robot:
   name: blueboat
   family: surface
-  environment: sim
-  localization: sim
+  environment: real
+  localization: real
 
 description:
   package: blueboat_description
@@ -18,7 +18,7 @@ ros2_control:
   launch_package: sura_bringup
   launch_file: sura_controllers.launch.py
   params_package: blueboat_description
-  params: config/ros2_control_params_sim.yaml
+  params: config/ros2_control_params_real.yaml
 
 localization:
   enabled: true
@@ -64,6 +64,10 @@ diagnostics:
   launch_file: diagnostics.launch.py
   params_package: sura_diagnostics
   params: config/blueboat_diagnostics.yaml
+
+bt:
+  safety: true
+  mission: false
 
 imu:
   raw_imu_topic: controller/imu_broadcaster/imu
